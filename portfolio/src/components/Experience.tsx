@@ -2,6 +2,26 @@ import { useEffect, useRef } from 'react'
 
 const experiences = [
   {
+    role: 'Software Engineer',
+    company: 'Petaera Technologies',
+    period: 'Aug 2026 – Present',
+    points: [
+      'Led a full migration of PracMind\'s backend off Supabase onto self-hosted GCP — basically rebuilt the auth and API layer so we actually own the stack, keep costs sane, and stay HIPAA compliant.',
+      'Shipped Google OAuth onboarding for PetaLog with an admin-approval gate, so we could add multi-provider signup without breaking everyone already on the platform.',
+      'Audited and hardened our CI/CD pipelines — closed infrastructure gaps and made production deploys feel a lot less terrifying.',
+    ],
+  },
+  {
+    role: 'Founding Software Engineering Consultant',
+    company: 'Zensus Inc.',
+    period: 'May 2026 – Present',
+    points: [
+      'Kept the Zensus marketing site running and fast — publishing content on cash flow forecasting and founder finance while squeezing out better performance and SEO.',
+      'Helped build Zensus, an AI-powered cash flow tool that pulls live banking, accounting, and CRM data into real-time projections and scenario planning. Also wired up Sentry and PostHog so we could actually see what was breaking.',
+      'Leaned heavily on Cursor and Claude Code to ship faster across Python and NestJS — less time debugging, more time pushing production-ready forecasting features.',
+    ],
+  },
+  {
     role: 'Co-Founder',
     company: 'UrbanVerve',
     period: 'Sep 2023 – Mar 2026',

@@ -7,11 +7,11 @@ const skillGroups = [
   },
   {
     title: 'Web',
-    skills: ['React', 'Django', 'PostgreSQL', 'MongoDB', 'Supabase'],
+    skills: ['React', 'Vite', 'Django', 'FastAPI', 'NestJS', 'PostgreSQL', 'MongoDB', 'Supabase'],
   },
   {
     title: 'AI & Vision',
-    skills: ['OpenCV', 'CNNs', 'NumPy', 'Machine Learning'],
+    skills: ['OpenCV', 'CNNs', 'NumPy', 'LLM Integration', 'RAG', 'LangChain', 'Machine Learning'],
   },
   {
     title: 'Robotics',
@@ -19,7 +19,7 @@ const skillGroups = [
   },
   {
     title: 'Infrastructure',
-    skills: ['Git', 'Docker', 'Linux', 'Ubuntu'],
+    skills: ['GCP', 'AWS', 'Git', 'Docker', 'Linux', 'Sentry', 'PostHog'],
   },
 ]
 

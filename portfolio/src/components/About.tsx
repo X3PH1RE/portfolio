@@ -28,7 +28,7 @@ export default function About() {
             About <span className="serif-italic">me.</span>
           </h2>
           <p className="reveal reveal-delay-2">
-            I'm an IT undergrad at CUSAT, Kochi, but most of my work happens outside the classroom. I've somehow managed to co-found a startup, write code for hospitals in Japan, and play with robots at a nuclear research center—all while trying to keep my GPA intact.
+            I'm an IT grad from CUSAT, Kochi, but most of my work happens outside the classroom. I've somehow managed to co-found a startup, write code for hospitals in Japan, and play with robots at a nuclear research center—all while trying to keep my GPA intact.
           </p>
           <p className="reveal reveal-delay-3">
             I like the entire process of shipping software—from sketching out the initial architecture on a napkin to writing the code and seeing it run in production. I enjoy taking ownership of a project and making sure it actually solves the problem it was meant to.
