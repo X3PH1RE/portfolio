@@ -1,0 +1,76 @@
+User-agent: *
+Allow: /
+Disallow: /data
+Disallow: /api/
+
+User-agent: GPTBot
+Allow: /
+Disallow: /data
+Disallow: /api/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /data
+Disallow: /api/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /data
+Disallow: /api/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /data
+Disallow: /api/
+
+User-agent: Claude-User
+Allow: /
+Disallow: /data
+Disallow: /api/
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /data
+Disallow: /api/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /data
+Disallow: /api/
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /data
+Disallow: /api/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /data
+Disallow: /api/
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /data
+Disallow: /api/
+
+User-agent: CCBot
+Allow: /
+Disallow: /data
+Disallow: /api/
+
+User-agent: Bytespider
+Allow: /
+Disallow: /data
+Disallow: /api/
+
+User-agent: Amazonbot
+Allow: /
+Disallow: /data
+Disallow: /api/
+
+User-agent: Meta-ExternalAgent
+Allow: /
+Disallow: /data
+Disallow: /api/
+
+Sitemap: https://ashwinmenon.me/sitemap.xml

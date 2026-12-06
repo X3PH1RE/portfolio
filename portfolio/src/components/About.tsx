@@ -42,7 +42,7 @@ export default function About() {
           <div className="photo-card photo-current">
             <img 
               src="/photo.jpeg" 
-              alt="Ashwin" 
+              alt="Ashwin Menon, software engineer from Kochi, India" loading="lazy" decoding="async" 
               style={{ 
                 width: '100%', 
                 height: '100%', 

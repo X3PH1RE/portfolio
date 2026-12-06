@@ -2,6 +2,7 @@ import http from 'http';
 
 const geoCache = new Map();
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
+const GEO_CACHE_MAX = 5000;
 
 const isPrivateIp = (ip) => {
   if (!ip) return true;
@@ -39,6 +40,8 @@ export const getIpInfo = async (rawIp) => {
       countryCode: 'IN',
       org: 'Local Development Environment',
       isp: 'Dev Loopback',
+      lat: 9.9312,
+      lon: 76.2673,
       ip: ip
     };
   }
@@ -52,7 +55,7 @@ export const getIpInfo = async (rawIp) => {
   }
 
   try {
-    const url = `http://ip-api.com/json/${ip}?fields=status,message,country,countryCode,regionName,city,isp,org,as,query`;
+    const url = `http://ip-api.com/json/${ip}?fields=status,message,country,countryCode,regionName,city,lat,lon,isp,org,as,query`;
     const data = await new Promise((resolve, reject) => {
       const req = http.get(url, { timeout: 3000 }, (res) => {
         let body = '';
@@ -80,9 +83,12 @@ export const getIpInfo = async (rawIp) => {
         countryCode: data.countryCode || 'XX',
         org: data.org || data.isp || 'Unknown Organization',
         isp: data.isp || 'Unknown ISP',
+        lat: typeof data.lat === 'number' ? data.lat : null,
+        lon: typeof data.lon === 'number' ? data.lon : null,
         ip: ip
       };
 
+      if (geoCache.size >= GEO_CACHE_MAX) geoCache.delete(geoCache.keys().next().value); // evict the oldest
       geoCache.set(ip, { data: result, timestamp: Date.now() });
       return result;
     }

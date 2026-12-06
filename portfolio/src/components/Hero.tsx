@@ -17,8 +17,8 @@ export default function Hero() {
 
   useEffect(() => {
     const current = ROLES[roleIdx]
-    const speed = isDeleting ? 40 : 100
-    const pauseDelay = 2000
+    const speed = isDeleting ? 10 : 22
+    const pauseDelay = 600
 
     if (!isDeleting && charIdx === current.length) {
       const t = setTimeout(() => setIsDeleting(true), pauseDelay)
@@ -31,7 +31,7 @@ export default function Hero() {
     }
 
     const t = setTimeout(() => {
-      const next = isDeleting ? charIdx - 1 : charIdx + 1
+      const next = isDeleting ? Math.max(0, charIdx - 2) : Math.min(current.length, charIdx + 2)
       setCharIdx(next)
       setTypedText(current.substring(0, next))
     }, speed)
@@ -41,16 +41,18 @@ export default function Hero() {
 
   return (
     <section id="home" className="section hero">
-      <div className="hero-content">  
+      <div className="hero-content">
         <h1 className="hero-title reveal visible reveal-delay-1">
-          Welcome to<br />
           <span className="serif-italic">ashwin's</span> corner<br />
           of the internet.
         </h1>
 
+        <p className="sr-only">Ashwin Menon is a software engineer from Kochi, India, building AI, computer vision, robotics and full-stack products.</p>
+
         <p className="hero-desc reveal visible reveal-delay-2">
           ashwin likes to <span>{typedText}</span>
         </p>
+
       </div>
     </section>
   )

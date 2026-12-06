@@ -2,6 +2,15 @@ import { useEffect, useRef } from 'react'
 
 const projects = [
   {
+    title: 'Tripwire',
+    desc: 'Finds leaked secrets in your repos and git history, shows what each key unlocks, checks which are still live, and revokes them. Ships as a CLI, pre-commit hook and GitHub Action.',
+    tags: ['Node.js', 'CLI', 'DevSecOps', 'GitHub Actions'],
+    link: 'https://www.npmjs.com/package/tripwire-scan',
+    github: 'https://github.com/X3PH1RE/tripwire',
+    emoji: '🪤',
+    image: '/tripwire.png',
+  },
+  {
     title: 'Make-A-Ton Website',
     desc: "Designed and built the registration and event platform for South India's largest student hackathon. Handled heavy traffic spikes during submission deadlines without catching fire.",
     tags: ['React', 'Full-Stack', 'Event Platform'],
@@ -78,11 +87,11 @@ export default function Projects() {
               {p.images ? (
                 <div style={{ display: 'flex', width: '100%', height: '100%' }}>
                   {p.images.map((img, idx) => (
-                    <img key={idx} src={img} alt={`${p.title} ${idx}`} style={{ width: '50%', height: '100%', objectFit: 'cover', borderRight: idx === 0 ? '2px solid var(--border)' : 'none' }} />
+                    <img key={idx} src={img} alt={`${p.title} project screenshot ${idx + 1}`} loading="lazy" decoding="async" style={{ width: '50%', height: '100%', objectFit: 'cover', borderRight: idx === 0 ? '2px solid var(--border)' : 'none' }} />
                   ))}
                 </div>
               ) : p.image ? (
-                <img src={p.image} alt={p.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                <img src={p.image} alt={`${p.title} project screenshot`} loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
               ) : (
                 p.emoji
               )}

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import Cursor from './components/Cursor'
 import Nav from './components/Nav'
 import Hero from './components/Hero'
+import AsciiScene from './components/AsciiScene'
 import About from './components/About'
 import Experience from './components/Experience'
 import Projects from './components/Projects'
@@ -58,33 +59,10 @@ export default function App() {
 
   return (
     <>
+      <AsciiScene />
       <Cursor />
       <Nav />
       
-      {/* 5 Subtle Background Animations - Organic & Calming */}
-      <svg className="bg-doodle doodle-float-1" style={{ top: '15%', left: '8%', width: '120px' }} viewBox="0 0 200 200" fill="none">
-        <path d="M40 100 C 40 40, 160 40, 160 100 C 160 160, 40 160, 40 100" stroke="var(--accent-blue)" strokeWidth="1.5" strokeDasharray="8 8" opacity="0.4" />
-      </svg>
-      
-      <svg className="bg-doodle doodle-spin-slow" style={{ top: '25%', right: '10%', width: '180px' }} viewBox="0 0 200 200" fill="none">
-        <path d="M100 20 C 120 60, 180 80, 140 120 C 160 180, 100 150, 60 180 C 40 140, 20 80, 80 60 C 60 20, 100 20, 100 20 Z" stroke="var(--accent-yellow)" strokeWidth="1" opacity="0.3" strokeLinejoin="round" />
-      </svg>
-      
-      <svg className="bg-doodle doodle-float-2" style={{ bottom: '15%', left: '12%', width: '150px' }} viewBox="0 0 200 200" fill="none">
-        <path d="M20 100 Q 60 20, 100 100 T 180 100" stroke="var(--accent-green)" strokeWidth="2" fill="none" opacity="0.3" strokeLinecap="round" />
-        <circle cx="100" cy="100" r="4" fill="var(--accent-green)" opacity="0.4" />
-      </svg>
-      
-      <svg className="bg-doodle doodle-drift" style={{ top: '65%', right: '15%', width: '140px' }} viewBox="0 0 200 200" fill="none">
-        <path d="M30 150 C 60 100, 140 100, 170 50" stroke="var(--accent)" strokeWidth="1.5" strokeDasharray="4 6" opacity="0.3" strokeLinecap="round" />
-        <path d="M50 170 C 80 120, 160 120, 190 70" stroke="var(--accent)" strokeWidth="1" opacity="0.2" strokeLinecap="round" />
-      </svg>
-      
-      <svg className="bg-doodle doodle-pulse-soft" style={{ bottom: '30%', right: '35%', width: '90px' }} viewBox="0 0 200 200" fill="none">
-        <circle cx="100" cy="100" r="60" stroke="var(--border)" strokeWidth="0.5" opacity="0.2" />
-        <circle cx="100" cy="100" r="40" stroke="var(--border)" strokeWidth="1" opacity="0.15" strokeDasharray="2 4" />
-        <circle cx="100" cy="100" r="20" stroke="var(--border)" strokeWidth="1.5" opacity="0.1" />
-      </svg>
 
       <main>
         <Hero />

@@ -66,7 +66,7 @@ export default function Nav() {
           href="#home"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
         >
-          <img src="/current.jpg" alt="Ashwin" onError={(e) => { e.currentTarget.src = 'https://placehold.co/100x100/2d2c2a/f9f8f6?text=A'; }} />
+          <img src="/current.jpg" alt="Ashwin Menon" onError={(e) => { e.currentTarget.src = 'https://placehold.co/100x100/2d2c2a/f9f8f6?text=A'; }} />
           <div className="nav-logo-text">
             <span>Ashwin Menon</span>
             <span className="nav-logo-sub">Kochi, IN</span>

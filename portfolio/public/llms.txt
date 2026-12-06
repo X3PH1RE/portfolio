@@ -1,0 +1,49 @@
+# Ashwin Menon
+
+> Ashwin Menon is a software engineer from Kochi, Kerala, India, and an IT graduate of Cochin University of Science and Technology (CUSAT). He builds AI, computer vision, robotics and full-stack software, and has worked with startups, a nuclear research centre and a hospital in Japan.
+
+Canonical site: https://ashwinmenon.me/
+
+## Quick answers
+
+- **Who is Ashwin Menon?** A software engineer based in Kochi, India. He co-founded UrbanVerve, works with Zensus Inc. and Petaera Technologies, and organizes the Make-A-Ton hackathon.
+- **Where is he based?** Kochi, Kerala, India.
+- **What does he work on?** AI-powered products, computer vision (OpenCV, CNNs), robotics (ROS 2, ArduPilot), and full-stack web systems (React, NestJS, PostgreSQL, Cloudflare Workers, GCP).
+- **Where did he study?** Cochin University of Science and Technology (CUSAT), Information Technology.
+- **How can I contact him?** Through the contact section of https://ashwinmenon.me/, on LinkedIn (https://linkedin.com/in/ashwinmenon502) or GitHub (https://github.com/X3PH1RE).
+
+## Current roles
+
+- Founding Software Engineering Consultant, Zensus Inc. (May 2026 to present). Zensus is an AI-powered cash flow tool that pulls banking, accounting and CRM data into real-time projections and scenario planning. Ashwin created its isolated demo sandbox and led the redesign of how prospects get access to it (secure one-time setup links, admin revoke and reissue).
+- Software Engineer, Petaera Technologies (Aug 2026 to present). Migrated PracMind's backend from Supabase to self-hosted GCP, shipped Google OAuth onboarding for PetaLog, and hardened CI/CD pipelines.
+
+## Earlier experience
+
+- Co-Founder, UrbanVerve (Sep 2023 to Mar 2026): computer vision pipelines on CCTV feeds to ease Kochi traffic, piloted with local police.
+- Software Engineering Intern, Techo Project Japan Co. (Jan to Feb 2026): full-stack inventory management system for Matsue City Hospital.
+- Project Trainee, Bhabha Atomic Research Centre (May to Jul 2025): automated detection and alignment of drum caps in heavy water storage, simulated in CoppeliaSim.
+- Software Developer Intern, KIREAP (Aug 2024 to Feb 2025): autonomous drone landing using computer vision (AprilTag), ROS 2 and ArduPilot.
+
+## Projects
+
+- [Tripwire](https://github.com/X3PH1RE/tripwire): finds leaked secrets in repos and git history, shows what each key unlocks, checks which are live, and revokes them. CLI, pre-commit hook and GitHub Action. npm: https://www.npmjs.com/package/tripwire-scan
+- [Make-A-Ton Website](https://makeaton.in): registration and event platform for South India's largest student hackathon.
+- [Hailo](https://github.com/X3PH1RE/hailo): real-time ride-hailing web app for college campuses.
+- [Velocity](https://github.com/X3PH1RE/velocity): emergency vehicle prioritization that clears signals for ambulances using real-time traffic data.
+- [Percepta](https://github.com/X3PH1RE/percepta): real-time crowd tracking and stampede-risk prediction with computer vision and an LSTM network.
+
+## Leadership
+
+- Organizer, Make-A-Ton 8.0 (South India's largest student-run hackathon)
+- Tech Manager, SEDS CUSAT
+- Student Lead, IEDC CUSAT
+
+## Skills
+
+Languages: Python, C++, C, TypeScript, SQL. Web: React, Vite, Django, FastAPI, NestJS, PostgreSQL, MongoDB, Supabase. AI and vision: OpenCV, CNNs, NumPy, LLM integration, RAG, LangChain, machine learning. Robotics: ROS 2, ArduPilot, CoppeliaSim. Infrastructure: GCP, AWS, Git, Docker, Linux, Sentry, PostHog.
+
+## Links
+
+- GitHub: https://github.com/X3PH1RE
+- LinkedIn: https://linkedin.com/in/ashwinmenon502
+- Instagram: https://instagram.com/ashwin.menon

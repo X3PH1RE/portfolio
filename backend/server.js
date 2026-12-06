@@ -4,6 +4,7 @@ import dotenv from 'dotenv';
 import jwt from 'jsonwebtoken';
 import { initDb, saveSession, updateHeartbeat, saveClick, getStats } from './db.js';
 import { getIpInfo } from './geo.js';
+import { getWeather } from './weather.js';
 
 dotenv.config();
 
@@ -153,6 +154,43 @@ app.get('/api/admin/stats', authMiddleware, async (req, res) => {
   } catch (err) {
     console.error('Stats endpoint error:', err);
     res.status(500).json({ error: 'Failed to fetch analytics stats' });
+  }
+});
+
+// Tiny fixed-window rate limiter (in memory): `max` hits per `windowMs` per key.
+const makeLimiter = (max, windowMs) => {
+  const hits = new Map();
+  return (key) => {
+    const now = Date.now();
+    if (hits.size > 10000) {
+      for (const [k, v] of hits) if (now - v.start > windowMs) hits.delete(k);
+      if (hits.size > 10000) hits.clear();
+    }
+    const h = hits.get(key);
+    if (!h || now - h.start > windowMs) { hits.set(key, { start: now, n: 1 }); return true; }
+    h.n += 1;
+    return h.n <= max;
+  };
+};
+const weatherPerIp = makeLimiter(6, 60 * 1000);
+const weatherGlobal = makeLimiter(120, 60 * 1000); // protects the free upstream geo/weather quotas
+
+// Real weather for the visitor's approximate location (IP -> city -> Open-Meteo).
+// Returns only { cloud, rain, snow }; the location itself never leaves the server.
+app.get('/api/weather', async (req, res) => {
+  try {
+    const rawIp = req.headers['x-forwarded-for'] || req.headers['x-real-ip'] || req.socket.remoteAddress || '';
+    // Spoofing X-Forwarded-For can't dodge the global cap, so analytics geo lookups keep their quota.
+    if (!weatherGlobal('all') || !weatherPerIp(String(rawIp).split(',')[0].trim())) {
+      return res.status(429).end();
+    }
+    const info = await getIpInfo(rawIp);
+    const w = await getWeather(info.lat, info.lon);
+    if (!w) return res.status(204).end();
+    res.set('Cache-Control', 'private, max-age=600');
+    res.json({ cloud: w.cloud, rain: w.rain, snow: w.snow });
+  } catch (err) {
+    res.status(204).end();
   }
 });
 
