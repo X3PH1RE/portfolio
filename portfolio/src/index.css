@@ -953,7 +953,7 @@ button { cursor: pointer; font-family: var(--font-sans); border: none; backgroun
 
 .footer {
   position: relative;
-  padding: 0 clamp(16px, 4vw, 40px) 16px;
+  padding: 0 clamp(16px, 4vw, 40px);
   min-height: 100svh;
   font-family: var(--font-mono);
   font-size: 0.85rem;
@@ -965,15 +965,11 @@ button { cursor: pointer; font-family: var(--font-sans); border: none; backgroun
 }
 
 .pond { position: relative; flex: 1; display: flex; flex-direction: column; gap: 8px; }
-@media (max-width: 700px) {
-  .footer { min-height: 0; }
-  .pond-stage { min-height: 0; height: 78svh; }
-}
 .pond-hint { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; font-size: 0.7rem; opacity: 0.5; pointer-events: none; }
 .pond-stage {
   position: relative;
   flex: 1;
-  min-height: 80svh;
+  min-height: 100svh; /* the footer is exactly one screen, so nothing of the contact section shows below it */
   cursor: pointer;
   /* fade the pond in from the page above */
   -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 12%);
@@ -981,6 +977,16 @@ button { cursor: pointer; font-family: var(--font-sans); border: none; backgroun
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   border-radius: 8px;
+}
+@media (max-width: 700px) {
+  .footer { padding-left: 0; padding-right: 0; } /* let the pond use the full width on phones */
+}
+/* the extra top dimming is for wide screens only; on phones the pond stays fully bright */
+@media (min-width: 701px) {
+  .pond-stage {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, rgba(0, 0, 0, 0.5) 14%, #000 55%);
+    mask-image: linear-gradient(to bottom, transparent 0, rgba(0, 0, 0, 0.5) 14%, #000 55%);
+  }
 }
 .pond-stage:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .pond-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }

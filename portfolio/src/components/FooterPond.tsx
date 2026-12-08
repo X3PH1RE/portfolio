@@ -76,9 +76,11 @@ export default function FooterPond() {
       ctx.textBaseline = 'top'
       cw = ctx.measureText('M').width; ch = font * 1.12
       cols = Math.ceil(W / cw); rows = Math.ceil(H / ch)
-      ea = W * 0.41; eb = Math.min(H * 0.36, ea * 1.1) // on tall, narrow screens keep the pond roundish, not egg-shaped
-      cx = W / 2; cy = W < 700 ? H * 0.5 : H * 0.56 // the rim extends ~18% past these, so keep it inside the canvas
       scale = clamp(H / 400, 0.8, 2.3)
+      // stone centres sit within 13% of the nominal radius, plus the size of the outermost stones; keep all of it inside the canvas
+      ea = Math.min(W * 0.42, (W / 2 - 11.5 * scale - 2) / 1.13)
+      eb = Math.min(H * 0.38, ea * 1.85)
+      cx = W / 2; cy = W < 700 ? H * 0.5 : H * 0.56 // the rim extends ~18% past these, so keep it inside the canvas
       const count = W < 600 ? 4 : 6
       if (old.n === count && old.ea > 1) {
         // keep the koi where they were (relative to the pond) instead of re-seeding on every resize
