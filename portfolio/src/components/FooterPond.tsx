@@ -427,7 +427,6 @@ export default function FooterPond() {
         onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); feedRef.current() } }}
       >
         <canvas ref={canvasRef} />
-        <span className="pond-hint">tap the water to feed the fish</span>
       </div>
     </div>
   )

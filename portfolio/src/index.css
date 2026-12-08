@@ -965,7 +965,6 @@ button { cursor: pointer; font-family: var(--font-sans); border: none; backgroun
 }
 
 .pond { position: relative; flex: 1; display: flex; flex-direction: column; gap: 8px; }
-.pond-hint { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; font-size: 0.7rem; opacity: 0.5; pointer-events: none; }
 .pond-stage {
   position: relative;
   flex: 1;
