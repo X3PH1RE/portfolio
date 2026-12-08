@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react'
 
+const HOVER_SELECTOR = 'a, button, input, textarea, select, [role="button"]'
+
 export default function Cursor() {
   const dotRef = useRef<HTMLDivElement>(null)
 
@@ -7,40 +9,33 @@ export default function Cursor() {
     const dot = dotRef.current
     if (!dot) return
 
-    let mouseX = -100, mouseY = -100
-    let dotX = -100, dotY = -100
-    let rafId: number
+    let shown = false
 
-    const onMove = (e: MouseEvent) => {
-      mouseX = e.clientX
-      mouseY = e.clientY
+    // Follow the pointer directly (no easing, no rAF loop) via a GPU transform, so the dot
+    // never adds latency of its own and doesn't trigger layout.
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return
+      dot.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0) translate(-50%, -50%)`
+      if (!shown) {
+        shown = true
+        dot.style.opacity = '1'
+      }
     }
 
-    const animate = () => {
-      // Smooth lerp for the dot
-      dotX += (mouseX - dotX) * 0.2
-      dotY += (mouseY - dotY) * 0.2
-      dot.style.left = dotX + 'px'
-      dot.style.top = dotY + 'px'
-
-      rafId = requestAnimationFrame(animate)
+    // Delegated hover handling also covers elements rendered after mount.
+    const onOver = (e: MouseEvent) => {
+      dot.classList.toggle('hovering', !!(e.target as Element | null)?.closest?.(HOVER_SELECTOR))
     }
+    const onLeaveWindow = () => { dot.style.opacity = '0'; shown = false }
 
-    const onEnter = () => dot.classList.add('hovering')
-    const onLeave = () => dot.classList.remove('hovering')
-
-    document.addEventListener('mousemove', onMove)
-    animate()
-
-    const hoverEls = document.querySelectorAll('a, button, input, textarea')
-    hoverEls.forEach(el => {
-      el.addEventListener('mouseenter', onEnter)
-      el.addEventListener('mouseleave', onLeave)
-    })
+    window.addEventListener('pointermove', onMove, { passive: true })
+    document.addEventListener('mouseover', onOver, { passive: true })
+    document.documentElement.addEventListener('mouseleave', onLeaveWindow)
 
     return () => {
-      document.removeEventListener('mousemove', onMove)
-      cancelAnimationFrame(rafId)
+      window.removeEventListener('pointermove', onMove)
+      document.removeEventListener('mouseover', onOver)
+      document.documentElement.removeEventListener('mouseleave', onLeaveWindow)
     }
   }, [])
 

@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import ThemeToggle from './ThemeToggle'
 
 const links = [
   { label: 'About', href: '#about' },
@@ -92,7 +91,6 @@ export default function Nav() {
           <a href="#contact" className="nav-cta">
             Contact Me ↗
           </a>
-          <ThemeToggle />
         </div>
       </nav>
     </div>

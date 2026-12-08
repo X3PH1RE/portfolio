@@ -2,11 +2,9 @@ import { useEffect, useState } from 'react'
 
 const ROLES = [
   'build software.',
-  'train robots.',
+  'work on robotics.',
   'design systems.',
-  'write code.',
-  'break things.',
-  'fix them later.',
+  'ship products.',
 ]
 
 export default function Hero() {

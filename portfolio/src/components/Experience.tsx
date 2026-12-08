@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useReveal } from '../utils/useReveal'
 
 const experiences = [
   {
@@ -6,10 +6,11 @@ const experiences = [
     company: 'Zensus Inc.',
     period: 'May 2026 – Present',
     points: [
-      'Kept the Zensus marketing site running and fast — publishing content on cash flow forecasting and founder finance while squeezing out better performance and SEO.',
-      'Helped build Zensus, an AI-powered cash flow tool that pulls live banking, accounting, and CRM data into real-time projections and scenario planning. Also wired up Sentry and PostHog so we could actually see what was breaking.',
-      'Created the demo instance that lets prospects get a feel for the product on their own in an isolated sandbox, then led the redesign of how they get access: swapped hand-emailed passwords for a secure one-time setup link where they choose their own password, and built an admin dashboard to revoke or reissue access.',
-      'Built and shipped it end to end across the NestJS backend, Next.js frontend and Cloudflare Workers, retired a legacy AWS job runner along the way, and backed it with tests, design specs and a runbook.',
+      'Own the full product codebase for a startup runway tracking and financial forecasting platform, shipping features end to end.',
+      'Built parts of the financial modeling layer, including an Excel-style interface for P&L and balance sheet projections.',
+      'Migrated the entire infrastructure from AWS to Cloudflare and GCP.',
+      'Drove go-to-market and positioning for startup customers in the US and UK, identifying prospects through behavioral signals.',
+      'Work directly with the founder on product decisions and technical direction.',
     ],
   },
   {
@@ -17,9 +18,11 @@ const experiences = [
     company: 'Petaera Technologies',
     period: 'Aug 2026 – Present',
     points: [
-      'Led a full migration of PracMind\'s backend off Supabase onto self-hosted GCP — basically rebuilt the auth and API layer so we actually own the stack, keep costs sane, and stay HIPAA compliant.',
-      'Shipped Google OAuth onboarding for PetaLog with an admin-approval gate, so we could add multi-provider signup without breaking everyone already on the platform.',
-      'Audited and hardened our CI/CD pipelines — closed infrastructure gaps and made production deploys feel a lot less terrifying.',
+      'Led the migration from Supabase to GCP, including Cloud Run services with custom subdomain routing through Cloudflare.',
+      'Cut Cloud SQL costs by right-sizing instances and disabling high availability before launch.',
+      'Fixed billing issues in the Razorpay integration.',
+      'Hardened the CI/CD pipeline for security and cleared the ESLint backlog.',
+      'Wrote backend integration docs (Swagger and a short conventions guide) so the team could build against the APIs faster.',
     ],
   },
   {
@@ -27,9 +30,9 @@ const experiences = [
     company: 'UrbanVerve',
     period: 'Sep 2023 – Mar 2026',
     points: [
-      'Trying to fix Kochi\'s infamous traffic using cameras and AI.',
-      'Built computer vision pipelines using OpenCV and CNNs to analyze real-time CCTV feeds.',
-      'Went on to pilot the system with the local police (yes, they actually let us test it on real roads).',
+      'Built computer vision tools to ease traffic congestion in Kochi.',
+      'Developed pipelines with OpenCV and CNNs to analyze live CCTV feeds.',
+      'Piloted the system with the local police on real roads.',
     ],
   },
   {
@@ -38,8 +41,8 @@ const experiences = [
     period: 'Jan 2026 – Feb 2026',
     points: [
       'Built a full-stack inventory management system for Matsue City Hospital.',
-      'Handled the system architecture, database design, and frontend implementation.',
-      'Basically made sure they could track their medical supplies in real-time without pulling their hair out.',
+      'Handled the system architecture, database design and frontend implementation.',
+      'The system lets staff track medical supplies in real time.',
     ],
   },
   {
@@ -48,8 +51,8 @@ const experiences = [
     period: 'May 2025 – Jul 2025',
     points: [
       'Developed an automated algorithm for detecting and aligning drum caps in heavy water storage.',
-      'Sounds intimidating, but it was mostly just a lot of math and simulation testing in CoppeliaSim.',
-      'Processed line-scanner depth data to ensure precise alignment in simulation.',
+      'Tested the approach in simulation using CoppeliaSim.',
+      'Processed line-scanner depth data to achieve precise alignment in simulation.',
     ],
   },
   {
@@ -57,32 +60,15 @@ const experiences = [
     company: 'KIREAP',
     period: 'Aug 2024 – Feb 2025',
     points: [
-      'Built an autonomous drone landing system relying entirely on computer vision.',
-      'Spent a lot of time optimizing AprilTag detection so the drones wouldn\'t get confused and land in a tree.',
+      'Built an autonomous drone landing system that relies entirely on computer vision.',
+      'Optimized AprilTag detection for reliable landings.',
       'Wrote and tested the control logic using ROS 2 and ArduPilot.',
     ],
   },
 ]
 
 export default function Experience() {
-  const sectionRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.querySelectorAll('.reveal').forEach((el, i) => {
-              setTimeout(() => el.classList.add('visible'), i * 150)
-            })
-          }
-        })
-      },
-      { threshold: 0.1 }
-    )
-    if (sectionRef.current) observer.observe(sectionRef.current)
-    return () => observer.disconnect()
-  }, [])
+  const sectionRef = useReveal<HTMLDivElement>()
 
   return (
     <section id="experience" className="section" ref={sectionRef}>

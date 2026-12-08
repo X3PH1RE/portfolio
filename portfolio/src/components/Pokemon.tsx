@@ -11,6 +11,7 @@ const POKEMONS = [
 export default function Pokemon() {
   const [pokemon, setPokemon] = useState(POKEMONS[0]);
   const [isReacting, setIsReacting] = useState(false);
+  const [atFooter, setAtFooter] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
   
@@ -28,6 +29,15 @@ export default function Pokemon() {
     posRef.current = Math.random() * (window.innerWidth - 100);
     // Initialize state timer
     nextStateTimeRef.current = performance.now() + 1000;
+  }, []);
+
+  // tuck away while the visitor is at the footer pond
+  useEffect(() => {
+    const footer = document.querySelector('.footer');
+    if (!footer) return;
+    const io = new IntersectionObserver(([e]) => setAtFooter(e.intersectionRatio > 0.12), { threshold: [0, 0.12, 0.3] });
+    io.observe(footer);
+    return () => io.disconnect();
   }, []);
 
   useEffect(() => {
@@ -112,6 +122,7 @@ export default function Pokemon() {
       ref={containerRef}
       onClick={handleClick}
       className="pokemon-container"
+      style={{ opacity: atFooter ? 0 : 1, pointerEvents: atFooter ? 'none' : 'auto', transition: 'opacity 0.5s' }}
     >
       <div className={`pokemon-jump-wrapper ${isReacting ? 'reacting' : ''}`}>
         <img 

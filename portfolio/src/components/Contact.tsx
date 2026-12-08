@@ -1,24 +1,7 @@
-import { useEffect, useRef } from 'react'
+import { useReveal } from '../utils/useReveal'
 
 export default function Contact() {
-  const sectionRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.querySelectorAll('.reveal').forEach((el, i) => {
-              setTimeout(() => el.classList.add('visible'), i * 150)
-            })
-          }
-        })
-      },
-      { threshold: 0.2 }
-    )
-    if (sectionRef.current) observer.observe(sectionRef.current)
-    return () => observer.disconnect()
-  }, [])
+  const sectionRef = useReveal<HTMLDivElement>()
 
   return (
     <section id="contact" className="section" ref={sectionRef}>
@@ -27,7 +10,7 @@ export default function Contact() {
           Let's <span className="serif-italic" style={{ color: 'var(--accent)' }}>talk.</span>
         </h2>
         <p className="reveal reveal-delay-1">
-          I'm always open to discussing new projects, opportunities, talking about tech, or if you just wanna spill some tea. Feel free to reach out.
+          I'm open to new projects, opportunities and conversations about tech. Feel free to reach out.
         </p>
 
         <div className="social-links reveal reveal-delay-2">

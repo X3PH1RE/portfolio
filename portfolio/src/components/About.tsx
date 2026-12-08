@@ -1,24 +1,7 @@
-import { useEffect, useRef } from 'react'
+import { useReveal } from '../utils/useReveal'
 
 export default function About() {
-  const sectionRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.querySelectorAll('.reveal').forEach((el, i) => {
-              setTimeout(() => el.classList.add('visible'), i * 150)
-            })
-          }
-        })
-      },
-      { threshold: 0.2 }
-    )
-    if (sectionRef.current) observer.observe(sectionRef.current)
-    return () => observer.disconnect()
-  }, [])
+  const sectionRef = useReveal<HTMLDivElement>()
 
   return (
     <section id="about" className="section" ref={sectionRef}>
@@ -28,13 +11,13 @@ export default function About() {
             About <span className="serif-italic">me.</span>
           </h2>
           <p className="reveal reveal-delay-2">
-            I'm an IT grad from CUSAT, Kochi, but most of my work happens outside the classroom. I've somehow managed to co-found a startup, write code for hospitals in Japan, and play with robots at a nuclear research center—all while trying to keep my GPA intact.
+            I'm an IT graduate from CUSAT in Kochi. Most of my work has happened outside the classroom: co-founding a startup, building software for a hospital in Japan, and working on robotics simulation at the Bhabha Atomic Research Centre.
           </p>
           <p className="reveal reveal-delay-3">
-            I like the entire process of shipping software—from sketching out the initial architecture on a napkin to writing the code and seeing it run in production. I enjoy taking ownership of a project and making sure it actually solves the problem it was meant to.
+            I like the whole process of shipping software, from sketching the architecture to seeing the code run in production. I take ownership of what I build and make sure it solves the problem it was meant to solve.
           </p>
           <p className="reveal reveal-delay-3">
-          Right now, I’m building stuff in the urban mobility + smart systems space, trying to make things actually work outside demos. Otherwise, I’m either working on new ideas, organizing events, or negotiating with my codebase like it’s a stubborn teammate.
+            Right now I'm working on financial forecasting software at Zensus and backend infrastructure at Petaera. Outside work I organize events and build side projects.
           </p>
         </div>
 

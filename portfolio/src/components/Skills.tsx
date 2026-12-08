@@ -1,47 +1,34 @@
-import { useEffect, useRef } from 'react'
+import { useReveal } from '../utils/useReveal'
 
 const skillGroups = [
+  {
+    title: 'AI & LLMs',
+    skills: ['Claude API', 'Gemini API', 'LLM Integration', 'RAG', 'LangChain', 'Text-to-Speech', 'Cursor', 'Claude Code'],
+  },
   {
     title: 'Languages',
     skills: ['Python', 'C++', 'C', 'TypeScript', 'SQL'],
   },
   {
     title: 'Web',
-    skills: ['React', 'Vite', 'Django', 'FastAPI', 'NestJS', 'PostgreSQL', 'MongoDB', 'Supabase'],
+    skills: ['React', 'Next.js', 'Vite', 'Django', 'FastAPI', 'NestJS', 'PostgreSQL', 'MongoDB', 'Supabase', 'Google OAuth', 'Razorpay', 'Swagger / OpenAPI'],
   },
   {
-    title: 'AI & Vision',
-    skills: ['OpenCV', 'CNNs', 'NumPy', 'LLM Integration', 'RAG', 'LangChain', 'Machine Learning'],
+    title: 'Infrastructure',
+    skills: ['GCP', 'Cloud Run', 'Cloud SQL', 'AWS', 'Cloudflare', 'Docker', 'GitHub Actions', 'Git', 'Linux', 'Sentry', 'PostHog', 'Microsoft Clarity'],
+  },
+  {
+    title: 'Computer Vision & ML',
+    skills: ['OpenCV', 'CNNs', 'NumPy', 'Machine Learning'],
   },
   {
     title: 'Robotics',
     skills: ['ROS 2', 'ArduPilot', 'CoppeliaSim'],
   },
-  {
-    title: 'Infrastructure',
-    skills: ['GCP', 'AWS', 'Git', 'Docker', 'Linux', 'Sentry', 'PostHog'],
-  },
 ]
 
 export default function Skills() {
-  const sectionRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.querySelectorAll('.reveal').forEach((el, i) => {
-              setTimeout(() => el.classList.add('visible'), i * 100)
-            })
-          }
-        })
-      },
-      { threshold: 0.2 }
-    )
-    if (sectionRef.current) observer.observe(sectionRef.current)
-    return () => observer.disconnect()
-  }, [])
+  const sectionRef = useReveal<HTMLDivElement>()
 
   return (
     <section id="skills" className="section" ref={sectionRef}>

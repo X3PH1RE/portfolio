@@ -6,7 +6,10 @@ import { useEffect, useRef, useState } from 'react'
    visitor's local clock. Debug: ?hour=18.5&weather=rain|snow|clear|cloudy
    ============================================================ */
 
+// extra characters used only for hand-placed ASCII art (boats), never chosen by brightness
+const ART = '\\-='
 const RAMP = ` .'\`^",:;Il!i><~+_?][}{1)(|/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$`
+const GLYPHS = RAMP + ART
 const HZ = 0.6 // horizon line (0 = top, 1 = bottom)
 
 type V3 = [number, number, number]
@@ -517,6 +520,7 @@ function weatherName(cloud: number, rain: number, snow: number) {
   return 'clear'
 }
 
+
 /* ============================================================
    Component
    ============================================================ */
@@ -558,6 +562,11 @@ export default function AsciiScene() {
     const o: V3 = [0, 0, 0]
     let W = 0, H = 0, gw = 8, gh = 14
     let img: ImageData
+    let ovr = new Uint8Array(0) // per-cell forced glyph (index+1 into GLYPHS), 0 = choose by brightness
+    const glyphAt = (cx: number, cy: number, ch: string) => {
+      if (cx < 0 || cy < 0 || cx >= W || cy >= H) return
+      ovr[cy * W + cx] = GLYPHS.indexOf(ch) + 1
+    }
     let raf = 0
     let visible = true
     let last = 0
@@ -571,7 +580,7 @@ export default function AsciiScene() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
       let cw = rect.width < 640 ? 4 : 5
       // keep the cell count (and so the per-frame cost) bounded on big or high-res screens
-      while ((rect.width / cw) * (rect.height / Math.round(cw * 1.8)) > 26000) cw++
+      while ((rect.width / cw) * (rect.height / Math.round(cw * 1.8)) > 18000) cw++
       const ch = Math.round(cw * 1.8)
       gw = Math.round(cw * dpr)
       gh = Math.round(ch * dpr)
@@ -582,8 +591,9 @@ export default function AsciiScene() {
       low.width = W
       low.height = H
       img = lctx.createImageData(W, H)
+      ovr = new Uint8Array(W * H)
       // glyph atlas (white glyphs)
-      atlas.width = RAMP.length * gw
+      atlas.width = GLYPHS.length * gw
       atlas.height = gh
       const a = atlas.getContext('2d')!
       a.clearRect(0, 0, atlas.width, atlas.height)
@@ -591,7 +601,7 @@ export default function AsciiScene() {
       a.font = `${Math.round(gh * 0.9)}px "Space Mono", ui-monospace, Menlo, Consolas, monospace`
       a.textAlign = 'center'
       a.textBaseline = 'middle'
-      for (let i = 1; i < RAMP.length; i++) a.fillText(RAMP[i], i * gw + gw / 2, gh / 2 + gh * 0.04)
+      for (let i = 1; i < GLYPHS.length; i++) a.fillText(GLYPHS[i], i * gw + gw / 2, gh / 2 + gh * 0.04)
     }
 
     const frame = (now: number) => {
@@ -606,7 +616,7 @@ export default function AsciiScene() {
       if (!visible) return
       const scrolling = now - lastScroll < 160
       const farDown = window.scrollY > window.innerHeight * 1.2 // dimmed backdrop: fewer redraws
-      const minDt = reduced ? 1000 : scrolling || farDown ? 66 : 33
+      const minDt = reduced ? 1000 : scrolling || farDown ? 66 : 40
       if (now - last < minDt) return
       const dt = Math.min(0.2, (now - last) / 1000)
       last = now
@@ -633,6 +643,7 @@ export default function AsciiScene() {
       updateEnv(env, h, t, ar, wx)
 
       const data = img.data
+      ovr.fill(0)
       let p = 0
       for (let y = 0; y < H; y++) {
         const Y = (y + 0.5) / H
@@ -675,18 +686,21 @@ export default function AsciiScene() {
           const Sx = Math.round(S * 1.8)
           const L = clamp(0.62 + 0.38 * env.day + 0.3 * env.tw) // never fully dark: moonlight and the lantern keep it readable
           const warm = env.tw * 0.5
-          const hull: V3 = [(110 + 60 * warm) * L + 18, (74 + 20 * warm) * L + 14, 52 * L + 16]
+          const hull: V3 = [(88 + 60 * warm) * L + 14, (56 + 20 * warm) * L + 10, 40 * L + 12]
           const sail: V3 = [(245 * L + 20) + 10 * warm - 18 * env.night, (236 - 34 * warm) * L + 20 - 6 * env.night, (220 - 70 * warm) * L + 30 + 26 * env.night] // cool moonlit white at night
-          const pb = (lx: number, ly: number, col: V3, a2 = 1) => {
-            for (let i = 0; i < Sx; i++) for (let j = 0; j < S; j++) put(bx + lx * Sx + i, by + ly * S + j, col[0], col[1], col[2], a2 * alpha)
+          const pb = (lx: number, ly: number, col: V3, a2 = 1, ch = '') => {
+            for (let i = 0; i < Sx; i++) for (let j = 0; j < S; j++) {
+              put(bx + lx * Sx + i, by + ly * S + j, col[0], col[1], col[2], a2 * alpha)
+              if (ch && alpha > 0.3) glyphAt(bx + lx * Sx + i, by + ly * S + j, ch)
+            }
           }
-          for (let i = -2; i <= 2; i++) pb(i, 0, hull)
-          for (let r = 1; r <= 3; r++) pb(0, -r, [150 * L + 20, 150 * L + 20, 160 * L + 20])
+          for (let i = -2; i <= 2; i++) pb(i, 0, hull, 1, '#')
+          for (let r = 1; r <= 3; r++) pb(0, -r, [150 * L + 20, 150 * L + 20, 160 * L + 20], 1, '|')
           // main sail trails behind the mast, jib leads in front
-          for (let r = 1; r <= 3; r++) for (let i = 1; i <= 4 - r; i++) pb(-dir * i, -r, sail)
-          for (let r = 1; r <= 2; r++) for (let i = 1; i <= 3 - r; i++) pb(dir * i, -r, [sail[0] * 0.88, sail[1] * 0.88, sail[2] * 0.92])
+          for (let r = 1; r <= 3; r++) for (let i = 1; i <= 4 - r; i++) pb(-dir * i, -r, sail, 1, '@')
+          for (let r = 1; r <= 2; r++) for (let i = 1; i <= 3 - r; i++) pb(dir * i, -r, [sail[0] * 0.88, sail[1] * 0.88, sail[2] * 0.92], 1, '8')
           // reflection and a gentle wake behind the stern
-          for (let i = -2; i <= 2; i++) pb(i, 1, hull, 0.28)
+          for (let i = -2; i <= 2; i++) pb(i, 1, hull, 0.28, '~')
           for (let k = 3; k <= 7; k++) {
             const wa = 0.28 - k * 0.035
             put(bx - dir * k * Sx, by + S + 1, 230, 240, 255, wa * alpha * (0.6 + 0.4 * Math.sin(t * 2 + k)))
@@ -694,7 +708,7 @@ export default function AsciiScene() {
           // lantern at the masthead after dark, with a shimmering reflection
           const lamp = clamp(env.night * 1.3 - 0.1)
           if (lamp > 0.05) {
-            pb(0, -4, [255, 214, 130], lamp)
+            pb(0, -4, [255, 214, 130], lamp, '*')
             // soft halo around the lantern, and a warm wash on the nearest sail
             put(bx - 1, by - 4 * S, 255, 190, 110, lamp * 0.4 * alpha)
             put(bx + Sx + 1, by - 4 * S, 255, 190, 110, lamp * 0.4 * alpha)
@@ -768,7 +782,9 @@ export default function AsciiScene() {
           const i = (y * W + x) * 4
           const lum = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255
           const idx = Math.max(0, Math.min(L, Math.floor(Math.pow(lum, 0.95) * (L + 1) + (hash2(x, y) - 0.5) * 5)))
-          if (idx > 0) mctx.drawImage(atlas, idx * gw, 0, gw, gh, x * gw, y * gh, gw, gh)
+          const forced = ovr[y * W + x]
+          const gi = forced ? forced - 1 : idx
+          if (gi > 0) mctx.drawImage(atlas, gi * gw, 0, gw, gh, x * gw, y * gh, gw, gh)
         }
       }
       // colour the glyphs

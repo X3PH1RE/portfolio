@@ -14,12 +14,12 @@ Canonical site: https://ashwinmenon.me/
 
 ## Current roles
 
-- Founding Software Engineering Consultant, Zensus Inc. (May 2026 to present). Zensus is an AI-powered cash flow tool that pulls banking, accounting and CRM data into real-time projections and scenario planning. Ashwin created its isolated demo sandbox and led the redesign of how prospects get access to it (secure one-time setup links, admin revoke and reissue).
-- Software Engineer, Petaera Technologies (Aug 2026 to present). Migrated PracMind's backend from Supabase to self-hosted GCP, shipped Google OAuth onboarding for PetaLog, and hardened CI/CD pipelines.
+- Founding Software Engineering Consultant, Zensus Inc. (May 2026 to present). Owns the full product codebase of a startup runway tracking and financial forecasting platform. Built parts of the financial modeling layer, including an Excel-style interface for P&L and balance sheet projections. Migrated the infrastructure from AWS to Cloudflare and GCP. Drives go-to-market and positioning for startup customers in the US and UK, and works directly with the founder on product and technical direction.
+- Software Engineer, Petaera Technologies (Aug 2026 to present). Led the migration from Supabase to GCP, including Cloud Run services with custom subdomain routing through Cloudflare. Cut Cloud SQL costs by right-sizing instances and disabling high availability before launch, fixed Razorpay billing issues, hardened the CI/CD pipeline, and wrote backend integration docs (Swagger and a conventions guide).
 
 ## Earlier experience
 
-- Co-Founder, UrbanVerve (Sep 2023 to Mar 2026): computer vision pipelines on CCTV feeds to ease Kochi traffic, piloted with local police.
+- Co-Founder, UrbanVerve (Sep 2023 to Mar 2026): computer vision pipelines on CCTV feeds to ease traffic in Kochi, piloted with local police.
 - Software Engineering Intern, Techo Project Japan Co. (Jan to Feb 2026): full-stack inventory management system for Matsue City Hospital.
 - Project Trainee, Bhabha Atomic Research Centre (May to Jul 2025): automated detection and alignment of drum caps in heavy water storage, simulated in CoppeliaSim.
 - Software Developer Intern, KIREAP (Aug 2024 to Feb 2025): autonomous drone landing using computer vision (AprilTag), ROS 2 and ArduPilot.
@@ -27,6 +27,7 @@ Canonical site: https://ashwinmenon.me/
 ## Projects
 
 - [Tripwire](https://github.com/X3PH1RE/tripwire): finds leaked secrets in repos and git history, shows what each key unlocks, checks which are live, and revokes them. CLI, pre-commit hook and GitHub Action. npm: https://www.npmjs.com/package/tripwire-scan
+- [BreadAhead](https://breadahead.ashwinmenon.me/): explainable early warning system for credit risk. Rule and ML signals feed an Early Warning Score, watchlist, AI-assisted analysis and an append-only analyst review trail. Python, FastAPI, React, XGBoost. Source: https://github.com/X3PH1RE/BreadAhead
 - [Make-A-Ton Website](https://makeaton.in): registration and event platform for South India's largest student hackathon.
 - [Hailo](https://github.com/X3PH1RE/hailo): real-time ride-hailing web app for college campuses.
 - [Velocity](https://github.com/X3PH1RE/velocity): emergency vehicle prioritization that clears signals for ambulances using real-time traffic data.
@@ -40,7 +41,7 @@ Canonical site: https://ashwinmenon.me/
 
 ## Skills
 
-Languages: Python, C++, C, TypeScript, SQL. Web: React, Vite, Django, FastAPI, NestJS, PostgreSQL, MongoDB, Supabase. AI and vision: OpenCV, CNNs, NumPy, LLM integration, RAG, LangChain, machine learning. Robotics: ROS 2, ArduPilot, CoppeliaSim. Infrastructure: GCP, AWS, Git, Docker, Linux, Sentry, PostHog.
+AI and LLMs: Claude API, Gemini API, LLM integration, RAG, LangChain, text-to-speech, Cursor, Claude Code. Languages: Python, C++, C, TypeScript, SQL. Web: React, Next.js, Vite, Django, FastAPI, NestJS, PostgreSQL, MongoDB, Supabase, Google OAuth, Razorpay, Swagger/OpenAPI. Infrastructure: GCP (Cloud Run, Cloud SQL), AWS, Cloudflare, Docker, GitHub Actions, Git, Linux, Sentry, PostHog, Microsoft Clarity. Computer vision and ML: OpenCV, CNNs, NumPy, machine learning. Robotics: ROS 2, ArduPilot, CoppeliaSim.
 
 ## Links
 

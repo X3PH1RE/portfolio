@@ -135,20 +135,24 @@ button { cursor: pointer; font-family: var(--font-sans); border: none; backgroun
    ============================================================ */
 .cursor-dot {
   position: fixed;
+  top: 0;
+  left: 0;
   pointer-events: none;
   z-index: 9999;
   width: 12px;
   height: 12px;
-  border: 1.5px solid var(--border);
+  border: 1.5px solid rgba(255, 255, 255, 0.7);
   border-radius: 50%;
-  transform: translate(-50%, -50%);
-  transition: width 0.2s, height 0.2s, background 0.2s;
+  opacity: 0;
+  transform: translate3d(-100px, -100px, 0);
+  will-change: transform;
+  transition: width 0.15s, height 0.15s, background 0.15s, opacity 0.2s;
 }
 
 .cursor-dot.hovering {
   width: 32px;
   height: 32px;
-  background: rgba(255, 107, 74, 0.1);
+  background: rgba(242, 181, 212, 0.14);
   border-color: var(--accent);
 }
 
@@ -399,7 +403,7 @@ button { cursor: pointer; font-family: var(--font-sans); border: none; backgroun
 .reveal {
   opacity: 0;
   transform: translateY(20px);
-  transition: opacity 0.8s ease, transform 0.8s ease;
+  transition: opacity 0.55s ease, transform 0.55s ease;
 }
 
 .reveal.visible {
@@ -407,9 +411,9 @@ button { cursor: pointer; font-family: var(--font-sans); border: none; backgroun
   transform: none;
 }
 
-.reveal-delay-1 { transition-delay: 0.1s; }
-.reveal-delay-2 { transition-delay: 0.2s; }
-.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-1 { transition-delay: 0.05s; }
+.reveal-delay-2 { transition-delay: 0.1s; }
+.reveal-delay-3 { transition-delay: 0.15s; }
 
 @media (max-width: 768px) {
   .section { padding: 80px 24px; }
@@ -948,17 +952,38 @@ button { cursor: pointer; font-family: var(--font-sans); border: none; backgroun
 }
 
 .footer {
-  border-top: 2px solid var(--border);
-  padding: 40px;
-  text-align: center;
+  position: relative;
+  padding: 0 clamp(16px, 4vw, 40px) 16px;
+  min-height: 100svh;
   font-family: var(--font-mono);
   font-size: 0.85rem;
   color: var(--text-muted);
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  background: var(--bg-card);
+  gap: 8px;
+  background: linear-gradient(to bottom, transparent 0, rgba(8, 12, 24, 0.55) 22%, rgba(8, 12, 24, 0.7) 100%);
 }
+
+.pond { position: relative; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+@media (max-width: 700px) {
+  .footer { min-height: 0; }
+  .pond-stage { min-height: 0; height: 78svh; }
+}
+.pond-hint { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; font-size: 0.7rem; opacity: 0.5; pointer-events: none; }
+.pond-stage {
+  position: relative;
+  flex: 1;
+  min-height: 80svh;
+  cursor: pointer;
+  /* fade the pond in from the page above */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 12%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 12%);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  border-radius: 8px;
+}
+.pond-stage:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pond-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
 /* ============================================================
    POKEMON EASTER EGG

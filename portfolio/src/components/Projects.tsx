@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useReveal } from '../utils/useReveal'
 
 const projects = [
   {
@@ -11,8 +11,17 @@ const projects = [
     image: '/tripwire.png',
   },
   {
+    title: 'BreadAhead',
+    desc: 'An explainable early warning system for credit risk. Combines rule and ML signals into an Early Warning Score, with a watchlist, AI-assisted analysis and an append-only analyst review trail.',
+    tags: ['Python', 'FastAPI', 'React', 'XGBoost'],
+    link: 'https://breadahead.ashwinmenon.me/',
+    github: 'https://github.com/X3PH1RE/BreadAhead',
+    emoji: '🍞',
+    image: '/breadahead.png',
+  },
+  {
     title: 'Make-A-Ton Website',
-    desc: "Designed and built the registration and event platform for South India's largest student hackathon. Handled heavy traffic spikes during submission deadlines without catching fire.",
+    desc: "Designed and built the registration and event platform for South India's largest student hackathon, including the traffic spikes around submission deadlines.",
     tags: ['React', 'Full-Stack', 'Event Platform'],
     link: 'https://makeaton.in',
     github: 'https://github.com/Make-a-Ton/make-a-ton-8',
@@ -21,7 +30,7 @@ const projects = [
   },
   {
     title: 'Hailo',
-    desc: 'A real-time ride-hailing web app built for college campuses. Because walking to class in the blazing sun is terrible.',
+    desc: 'A real-time ride-hailing web app built for college campuses.',
     tags: ['React', 'Supabase', 'Maps'],
     link: '#',
     github: 'https://github.com/X3PH1RE/hailo',
@@ -49,24 +58,7 @@ const projects = [
 ]
 
 export default function Projects() {
-  const sectionRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.querySelectorAll('.reveal').forEach((el, i) => {
-              setTimeout(() => el.classList.add('visible'), i * 150)
-            })
-          }
-        })
-      },
-      { threshold: 0.1 }
-    )
-    if (sectionRef.current) observer.observe(sectionRef.current)
-    return () => observer.disconnect()
-  }, [])
+  const sectionRef = useReveal<HTMLDivElement>()
 
   return (
     <section id="projects" className="section" ref={sectionRef}>
