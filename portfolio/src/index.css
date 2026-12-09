@@ -1005,12 +1005,15 @@ button { cursor: pointer; font-family: var(--font-sans); border: none; backgroun
   align-items: flex-end;
   justify-content: center;
   will-change: transform;
+  transition: opacity 0.5s;
 }
 
 .pokemon-jump-wrapper {
   height: 100%;
   display: flex;
   align-items: flex-end;
+  transform-origin: 50% 45%;
+  transition: transform 0.55s cubic-bezier(0.5, 0, 0.8, 0.4);
 }
 
 .pokemon-sprite {
@@ -1019,16 +1022,16 @@ button { cursor: pointer; font-family: var(--font-sans); border: none; backgroun
   image-rendering: pixelated;
   filter: drop-shadow(2px 4px 4px rgba(0,0,0,0.15));
   transition: transform 0.2s; /* smooth flip when changing direction */
-}
-
-.pokemon-jump-wrapper {
-  height: 100%;
-  display: flex;
-  align-items: flex-end;
+  user-select: none;
 }
 
 .pokemon-jump-wrapper.reacting {
   animation: pkmn-jump 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* being drawn into / released from the ball: a red silhouette that shrinks and grows */
+.pokemon-jump-wrapper.red {
+  filter: brightness(0) saturate(100%) invert(22%) sepia(98%) saturate(6000%) hue-rotate(356deg) brightness(1.1) drop-shadow(0 0 6px #ff4040);
 }
 
 @keyframes pkmn-jump {
@@ -1036,17 +1039,104 @@ button { cursor: pointer; font-family: var(--font-sans); border: none; backgroun
   50% { transform: translateY(-30px); }
 }
 
-.pokemon-heart {
+/* hidden while the visitor is at the footer pond */
+.footer-hidden { opacity: 0 !important; pointer-events: none !important; }
+
+/* ---- Poké Ball ---- */
+.pokeball {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  background: none;
+  z-index: 9998;
+  display: none;
+  pointer-events: none;
+  will-change: transform;
+  transition: opacity 0.4s;
+}
+.pokeball.clickable { pointer-events: auto; cursor: pointer; }
+.pb-body {
   position: absolute;
-  top: -20px;
-  font-size: 1.5rem;
-  animation: pkmn-heart-float 1s ease-out forwards;
+  inset: 0;
+  border-radius: 50%;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+  transition: filter 0.2s;
+}
+/* the ball is a 15x15 pixel sprite (three stacked layers so the lid can swing open) */
+.pb-top, .pb-bot, .pb-mid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+}
+.pb-top { transform-origin: 0 50%; transition: transform 0.18s steps(3, end); }
+.pb-body.open .pb-top { transform: rotate(-30deg); }
+.pb-body.open { filter: drop-shadow(0 0 10px #fff) drop-shadow(0 0 6px #ff4a4a) brightness(1.25); }
+.pb-body.caught .pb-mid { filter: drop-shadow(0 0 3px #ff5a5a); } /* a steady glow; the caught ball stays perfectly still */
+.pokeball.clickable:hover .pb-body { filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.8)); }
+.pokeball:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 50%; }
+
+
+/* sparkles when the catch succeeds */
+.pb-body > i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  background: #ffe36b;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  opacity: 0;
   pointer-events: none;
 }
+.pb-body.sparkle > i { animation: pb-spark 0.95s ease-out forwards; }
+.pb-body.sparkle > i:nth-of-type(1) { --dx: -30px; --dy: -34px; }
+.pb-body.sparkle > i:nth-of-type(2) { --dx: 30px; --dy: -34px; animation-delay: 0.05s; }
+.pb-body.sparkle > i:nth-of-type(3) { --dx: -38px; --dy: -8px; animation-delay: 0.1s; }
+.pb-body.sparkle > i:nth-of-type(4) { --dx: 38px; --dy: -8px; animation-delay: 0.1s; }
+.pb-body.sparkle > i:nth-of-type(5) { --dx: -12px; --dy: -46px; animation-delay: 0.15s; }
+.pb-body.sparkle > i:nth-of-type(6) { --dx: 14px; --dy: -46px; animation-delay: 0.2s; }
+@keyframes pb-spark {
+  0% { opacity: 1; transform: translate(0, 0) scale(0.4); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.5) rotate(90deg); }
+}
 
-@keyframes pkmn-heart-float {
-  0% { opacity: 1; transform: translateY(0) scale(0.8); }
-  100% { opacity: 0; transform: translateY(-40px) scale(1.2); }
+/* the red light of the show, as a pixel starburst that blooms and fades in choppy steps */
+.pokemon-ray {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 10000;
+}
+.pokemon-ray svg {
+  position: absolute;
+  left: -62px;
+  top: -62px;
+  width: 125px;
+  height: 125px;
+  opacity: 0;
+  image-rendering: pixelated;
+}
+.pokemon-ray.go svg { animation: pkmn-ray 0.8s steps(7, end) forwards; }
+@keyframes pkmn-ray {
+  0% { opacity: 0; transform: scale(0.24); }
+  30% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.5); }
+}
+.pokemon-jump-wrapper.absorbed { transform: scale(0.04); }
+
+@media (prefers-reduced-motion: reduce) {
+  .pokemon-ray.go svg { animation: none; }
 }
 
 /* ============================================================
