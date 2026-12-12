@@ -12,13 +12,13 @@ const SLIDES = [
 export default function About() {
   const sectionRef = useReveal<HTMLDivElement>()
   // `leaving` = the cards that were in front of the new top card, in stack order; they drop away together
-  const [{ slide, leaving }, setPos] = useState<{ slide: number; leaving: number[] }>({ slide: 0, leaving: [] })
+  const [{ slide, leaving, k }, setPos] = useState<{ slide: number; leaving: number[]; k: number }>({ slide: 0, leaving: [], k: 1 })
   const goTo = (n: number | ((i: number) => number)) =>
     setPos(p => {
       const target = typeof n === 'function' ? n(p.slide) : n
       const k = (target - p.slide + SLIDES.length) % SLIDES.length
       if (k === 0) return p
-      return { slide: target, leaving: Array.from({ length: k }, (_, j) => (p.slide + j) % SLIDES.length) }
+      return { slide: target, k, leaving: Array.from({ length: k }, (_, j) => (p.slide + j) % SLIDES.length) }
     })
   const [paused, setPaused] = useState(false)
   const [spread, setSpread] = useState(false) // the deck starts squared up, then springs out once it scrolls into view
@@ -37,6 +37,13 @@ export default function About() {
     io.observe(el)
     return () => io.disconnect()
   }, [])
+
+  useEffect(() => {
+    if (!leaving.length) return
+    // once the set has dropped out, release it so the cards travel round to the back of the deck
+    const id = setTimeout(() => setPos(p => ({ ...p, leaving: [] })), 450 + leaving.length * 130)
+    return () => clearTimeout(id)
+  }, [leaving])
 
   useEffect(() => {
     if (!intro) return
@@ -72,7 +79,7 @@ export default function About() {
           ref={stackRef}
           className="photo-stack reveal reveal-delay-2"
           data-intro={intro ? '' : undefined}
-          style={{ '--k': leaving.length } as React.CSSProperties}
+          style={{ '--k': k } as React.CSSProperties}
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
         >
@@ -82,9 +89,9 @@ export default function About() {
             return (
               <div
                 key={p.src}
-                className={`photo-card stack-card${order >= 0 ? ' leaving' : ''}`}
+                className={`photo-card stack-card${order >= 0 ? ' dropped' : ''}`}
                 data-rel={spread ? Math.min(rel, 4) : 'c'}
-                style={{ zIndex: SLIDES.length - rel, '--i': order } as React.CSSProperties}
+                style={{ '--i': order } as React.CSSProperties}
                 aria-hidden={rel !== 0}
                 onClick={rel > 0 ? () => goTo(i) : undefined}
                 onKeyDown={rel > 0 ? e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goTo(i) } } : undefined}

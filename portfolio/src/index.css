@@ -633,7 +633,6 @@ button { cursor: pointer; font-family: var(--font-sans); border: none; backgroun
   max-width: 440px;
   aspect-ratio: 3/4;
   margin: 0 auto;
-  perspective: 1000px;
 }
 
 .photo-card {
@@ -654,49 +653,39 @@ button { cursor: pointer; font-family: var(--font-sans); border: none; backgroun
   will-change: transform;
 }
 
-/* a deck of separate photo cards (like React Bits' CardSwap): the front card drops out, the rest step forward, then it returns to the back */
+/* a deck of separate photo cards (like React Bits' CardSwap). Only transform and opacity are animated,
+   so the browser can run the whole swap on the compositor with no layout or repaint */
 .stack-card {
   inset: 96px 66px 0 0;
   border-radius: 18px;
   border: 3px solid var(--bg-card);
   background: var(--bg-card);
   transform-origin: 50% 100%;
-  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.28);
   will-change: transform;
-  backface-visibility: hidden;
+  contain: layout paint;
   --dim: 0;
-  transition: transform 0.7s cubic-bezier(0.34, 1.35, 0.64, 1) calc(0.22s + var(--k, 1) * 0.1s), opacity 0.4s ease;
+  --d: calc(0.2s + var(--k, 1) * 0.1s);
+  transition: transform 0.6s cubic-bezier(0.34, 1.3, 0.64, 1) var(--d), opacity 0.35s ease var(--d);
 }
-/* each card sits further back, higher and to the right, tilted as if seen from above */
-.stack-card[data-rel='c'] { transform: rotateX(7deg) rotate(-1.5deg); --dim: 0; }
-.stack-card[data-rel='0'] { transform: rotateX(7deg) rotate(-1.5deg); --dim: 0; }
-.stack-card[data-rel='1'] { transform: translate3d(22px, -32px, -60px) rotateX(7deg) rotate(0.6deg); --dim: 0.2; }
-.stack-card[data-rel='2'] { transform: translate3d(44px, -64px, -120px) rotateX(7deg) rotate(-0.4deg); --dim: 0.4; }
-.stack-card[data-rel='3'] { transform: translate3d(66px, -96px, -180px) rotateX(7deg) rotate(0.5deg); --dim: 0.55; }
-.stack-card[data-rel='4'] { transform: translate3d(66px, -96px, -180px) rotateX(7deg); --dim: 0.65; opacity: 0; }
+/* each card sits further back, higher and to the right, and a little smaller */
+.stack-card[data-rel='c'], .stack-card[data-rel='0'] { transform: rotate(-1.5deg); --dim: 0; z-index: 5; }
+.stack-card[data-rel='1'] { transform: translate(22px, -32px) scale(0.96) rotate(0.6deg); --dim: 0.2; z-index: 4; }
+.stack-card[data-rel='2'] { transform: translate(44px, -64px) scale(0.92) rotate(-0.4deg); --dim: 0.4; z-index: 3; }
+.stack-card[data-rel='3'] { transform: translate(66px, -96px) scale(0.88) rotate(0.5deg); --dim: 0.55; z-index: 2; }
+.stack-card[data-rel='4'] { transform: translate(66px, -96px) scale(0.88); --dim: 0.65; opacity: 0; z-index: 1; pointer-events: none; }
 /* the intro: cards spring out of the squared-up pile one after another, overshoot, then settle */
-.photo-stack[data-intro] .stack-card { transition: transform 1s cubic-bezier(0.3, 1.9, 0.5, 1), opacity 0.4s ease; }
+.photo-stack[data-intro] .stack-card { --d: 0s; transition: transform 1s cubic-bezier(0.3, 1.9, 0.5, 1), opacity 0.4s ease; }
 .photo-stack[data-intro] .stack-card[data-rel='1'] { transition-delay: 0.08s; }
 .photo-stack[data-intro] .stack-card[data-rel='2'] { transition-delay: 0.16s; }
-.photo-stack[data-intro] .stack-card[data-rel='3'] { transition-delay: 0.24s; }
-.photo-stack[data-intro] .stack-card[data-rel='4'] { transition-delay: 0.24s; }
-/* a set of cards leaving together: each drops out in turn, from the first to the one behind it, then goes to the back */
-.stack-card.leaving {
-  animation: card-drop 1s cubic-bezier(0.45, 0, 0.25, 1) backwards;
-  animation-delay: calc(var(--i, 0) * 0.13s);
+.photo-stack[data-intro] .stack-card[data-rel='3'], .photo-stack[data-intro] .stack-card[data-rel='4'] { transition-delay: 0.24s; }
+/* cards leaving: dropped out in turn (first card first) above the deck; released a moment later they go round to the back */
+.stack-card.dropped {
+  transform: translate(-4%, 118%) rotate(-6deg);
+  opacity: 1;
+  z-index: calc(30 - var(--i, 0));
+  transition: transform 0.45s cubic-bezier(0.5, 0, 0.75, 0.4) calc(var(--i, 0) * 0.13s), opacity 0.2s;
 }
-@keyframes card-drop {
-  0%, 4% {
-    transform: translate3d(calc(var(--i, 0) * 22px), calc(var(--i, 0) * -32px), calc(var(--i, 0) * -60px)) rotateX(7deg) rotate(-1.5deg);
-    opacity: 1; z-index: calc(30 - var(--i, 0));
-  }
-  38% { transform: translate3d(-4%, 118%, 40px) rotateX(7deg) rotate(-6deg); opacity: 1; z-index: calc(30 - var(--i, 0)); }
-  58% { transform: translate3d(-4%, 118%, 40px) rotateX(7deg) rotate(-6deg); opacity: 1; z-index: calc(30 - var(--i, 0)); }
-  59% { z-index: 0; }
-  92% { transform: translate3d(66px, -96px, -180px) rotateX(7deg); opacity: 1; z-index: 0; }
-  100% { transform: translate3d(66px, -96px, -180px) rotateX(7deg); opacity: 0; z-index: 0; }
-}
-/* the dimming overlay: opacity is compositor-friendly, unlike filter on big rotated cards */
 .stack-card::after {
   content: '';
   position: absolute;
@@ -704,19 +693,11 @@ button { cursor: pointer; font-family: var(--font-sans); border: none; backgroun
   background: #000;
   opacity: var(--dim);
   pointer-events: none;
-  transition: opacity 0.5s ease calc(0.22s + var(--k, 1) * 0.1s);
-}
-.stack-card.leaving::after { animation: card-dim 1s linear backwards; animation-delay: calc(var(--i, 0) * 0.13s); }
-@keyframes card-dim {
-  0%, 4% { opacity: calc(var(--i, 0) * 0.2); }
-  38% { opacity: 0; }
-  58% { opacity: 0.3; }
-  100% { opacity: 0.65; }
+  transition: opacity 0.4s ease var(--d);
 }
 .stack-card:not([data-rel='0']):not([data-rel='c']) { cursor: pointer; }
 .stack-card:not([data-rel='0']):not([data-rel='c']):hover::after { opacity: calc(var(--dim) * 0.45); }
-.stack-card[data-rel='4'] { pointer-events: none; }
-.photo-stack:hover .stack-card[data-rel='0'] { transform: rotateX(7deg) rotate(0deg); }
+.photo-stack:hover .stack-card[data-rel='0'] { transform: rotate(0deg); }
 
 .slide-dots {
   position: absolute;
@@ -742,7 +723,7 @@ button { cursor: pointer; font-family: var(--font-sans); border: none; backgroun
 .slide-dots button.active { width: 22px; border-radius: 4px; background: #fff; }
 
 @media (prefers-reduced-motion: reduce) {
-  .stack-card.leaving { animation: none; }
+  .stack-card, .stack-card.dropped { transition-duration: 0.01s; }
 }
 
 .photo-current {
