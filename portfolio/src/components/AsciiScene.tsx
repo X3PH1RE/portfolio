@@ -613,7 +613,7 @@ export default function AsciiScene() {
         dim.style.opacity = (0.12 + 0.6 * k).toFixed(4)
         cap.style.opacity = (1 - k).toFixed(4)
       }
-      if (!visible) return
+      if (!visible || document.documentElement.dataset.busy) return // paused while something else animates (e.g. the photo cards)
       const scrolling = now - lastScroll < 160
       const farDown = window.scrollY > window.innerHeight * 1.2 // dimmed backdrop: fewer redraws
       const minDt = reduced ? 1000 : scrolling || farDown ? 66 : 40

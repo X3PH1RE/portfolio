@@ -102,20 +102,6 @@ body {
   box-shadow: 0 20px 40px rgba(0,0,0,0.2);
 }
 
-/* Calming Noise Overlay */
-#root::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
-  pointer-events: none;
-  z-index: 9998;
-}
-
-[data-theme='dark'] #root::after {
-  opacity: 0.08;
-}
-
 /* Custom scrollbar */
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: var(--bg); }
@@ -684,8 +670,9 @@ button { cursor: pointer; font-family: var(--font-sans); border: none; backgroun
   transform: translate(-4%, 118%) rotate(-6deg);
   opacity: 1;
   z-index: calc(30 - var(--i, 0));
-  transition: transform 0.45s cubic-bezier(0.5, 0, 0.75, 0.4) calc(var(--i, 0) * 0.13s), opacity 0.2s;
+  transition: transform 0.4s cubic-bezier(0.5, 0, 0.75, 0.4) calc(var(--i, 0) * 0.13s), opacity 0.2s;
 }
+.stack-card.returning { --d: 0s; transition-duration: 0.5s; } /* straight back to the deck, no pause */
 .stack-card::after {
   content: '';
   position: absolute;

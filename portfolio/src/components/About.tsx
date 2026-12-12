@@ -12,13 +12,13 @@ const SLIDES = [
 export default function About() {
   const sectionRef = useReveal<HTMLDivElement>()
   // `leaving` = the cards that were in front of the new top card, in stack order; they drop away together
-  const [{ slide, leaving, k }, setPos] = useState<{ slide: number; leaving: number[]; k: number }>({ slide: 0, leaving: [], k: 1 })
+  const [{ slide, leaving, returning, k }, setPos] = useState<{ slide: number; leaving: number[]; returning: number[]; k: number }>({ slide: 0, leaving: [], returning: [], k: 1 })
   const goTo = (n: number | ((i: number) => number)) =>
     setPos(p => {
       const target = typeof n === 'function' ? n(p.slide) : n
       const k = (target - p.slide + SLIDES.length) % SLIDES.length
       if (k === 0) return p
-      return { slide: target, k, leaving: Array.from({ length: k }, (_, j) => (p.slide + j) % SLIDES.length) }
+      return { slide: target, k, returning: [], leaving: Array.from({ length: k }, (_, j) => (p.slide + j) % SLIDES.length) }
     })
   const [paused, setPaused] = useState(false)
   const [spread, setSpread] = useState(false) // the deck starts squared up, then springs out once it scrolls into view
@@ -38,12 +38,27 @@ export default function About() {
     return () => io.disconnect()
   }, [])
 
+  // freeze the heavy ASCII backdrop while the cards are moving so the swap gets the whole frame budget
+  const swapping = leaving.length > 0 || intro
+  useEffect(() => {
+    if (!swapping) return
+    document.documentElement.dataset.busy = '1'
+    return () => { delete document.documentElement.dataset.busy }
+  }, [swapping])
+
   useEffect(() => {
     if (!leaving.length) return
-    // once the set has dropped out, release it so the cards travel round to the back of the deck
-    const id = setTimeout(() => setPos(p => ({ ...p, leaving: [] })), 450 + leaving.length * 130)
-    return () => clearTimeout(id)
-  }, [leaving])
+    // each card heads round to the back the moment it has finished dropping: no waiting at the bottom
+    const ids = leaving.map((card, j) => setTimeout(
+      () => setPos(p => p.leaving.includes(card)
+        ? { ...p, leaving: p.leaving.filter(x => x !== card), returning: [...p.returning, card] }
+        : p),
+      430 + j * 130,
+    ))
+    return () => ids.forEach(clearTimeout)
+    // keyed on `slide` only: removing cards from `leaving` one by one must not restart these timers
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [slide])
 
   useEffect(() => {
     if (!intro) return
@@ -89,7 +104,7 @@ export default function About() {
             return (
               <div
                 key={p.src}
-                className={`photo-card stack-card${order >= 0 ? ' dropped' : ''}`}
+                className={`photo-card stack-card${order >= 0 ? ' dropped' : returning.includes(i) ? ' returning' : ''}`}
                 data-rel={spread ? Math.min(rel, 4) : 'c'}
                 style={{ '--i': order } as React.CSSProperties}
                 aria-hidden={rel !== 0}
