@@ -619,7 +619,7 @@ button { cursor: pointer; font-family: var(--font-sans); border: none; backgroun
   max-width: 440px;
   aspect-ratio: 3/4;
   margin: 0 auto;
-  touch-action: pan-y; /* vertical scrolling stays native, horizontal swipes drive the cards */
+  touch-action: pan-y; /* vertical scrolling stays native, horizontal swipes and drags drive the cards */
   user-select: none;
   -webkit-user-select: none;
 }

@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { useReveal } from '../utils/useReveal'
 
 const SLIDES = [
+  { src: '/about-seated.jpg', alt: 'Ashwin seated with a microphone at a panel event', pos: '72% center' },
   { src: '/about-graduation.jpg', alt: 'Ashwin at the CUSAT graduation day ceremony', pos: 'center 35%' },
   { src: '/photo.jpeg', alt: 'Ashwin Menon, software engineer from Kochi, India', pos: 'center' },
   { src: '/about-award.jpg', alt: 'Ashwin receiving an award in Japan', pos: '48% center' },
-  { src: '/about-seated.jpg', alt: 'Ashwin seated with a microphone at a panel event', pos: '72% center' },
   { src: '/about-talk.jpg', alt: 'Ashwin presenting a project on stage with a microphone', pos: '35% center' },
 ]
 
@@ -24,12 +24,13 @@ export default function About() {
   const [spread, setSpread] = useState(false) // the deck starts squared up, then springs out once it scrolls into view
   const [intro, setIntro] = useState(false)
   const stackRef = useRef<HTMLDivElement>(null)
+  const justDragged = useRef(false)
   const drag = useRef<{ x: number; y: number; active: boolean } | null>(null)
 
-  // touch swipe: the front card follows the finger; let go past a threshold and it flies off that way and goes behind
+  // swipe (touch or mouse drag): the front card follows the finger; let go past a threshold and it flies off that way and goes behind
   const frontCard = () => stackRef.current?.querySelector<HTMLElement>('[data-rel="0"]') ?? null
   const onTouchStart = (e: React.PointerEvent) => {
-    if (e.pointerType !== 'touch') return
+    if (e.pointerType === 'mouse' && e.button !== 0) return
     drag.current = { x: e.clientX, y: e.clientY, active: false }
     setPaused(true)
   }
@@ -38,8 +39,10 @@ export default function About() {
     if (!d) return
     const dx = e.clientX - d.x, dy = e.clientY - d.y
     if (!d.active) {
-      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) d.active = true
-      else return
+      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+        d.active = true
+        if (e.pointerType === 'mouse') e.currentTarget.setPointerCapture(e.pointerId) // keep tracking if the cursor leaves
+      } else return
     }
     const f = frontCard()
     if (!f) return
@@ -51,6 +54,8 @@ export default function About() {
     drag.current = null
     setPaused(false)
     if (!d?.active) return
+    justDragged.current = true // swallow the click that follows a drag
+    setTimeout(() => { justDragged.current = false }, 60)
     const dx = e.clientX - d.x
     const f = frontCard()
     if (f) {
@@ -154,7 +159,7 @@ export default function About() {
                 data-rel={spread ? Math.min(rel, 4) : 'c'}
                 style={{ '--i': order } as React.CSSProperties}
                 aria-hidden={rel !== 0}
-                onClick={rel > 0 ? () => goTo(i) : undefined}
+                onClick={rel > 0 ? () => { if (!justDragged.current) goTo(i) } : undefined}
                 onKeyDown={rel > 0 ? e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goTo(i) } } : undefined}
                 role={rel > 0 ? 'button' : undefined}
                 tabIndex={rel > 0 && rel < 4 ? 0 : undefined}
@@ -163,6 +168,7 @@ export default function About() {
                   src={p.src}
                   alt={p.alt}
                   decoding="async"
+                  draggable={false}
                   style={{ objectPosition: p.pos }}
                 />
               </div>
