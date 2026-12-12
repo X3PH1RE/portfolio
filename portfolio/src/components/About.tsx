@@ -5,25 +5,62 @@ const SLIDES = [
   { src: '/about-graduation.jpg', alt: 'Ashwin at the CUSAT graduation day ceremony', pos: 'center 35%' },
   { src: '/photo.jpeg', alt: 'Ashwin Menon, software engineer from Kochi, India', pos: 'center' },
   { src: '/about-award.jpg', alt: 'Ashwin receiving an award in Japan', pos: '48% center' },
+  { src: '/about-seated.jpg', alt: 'Ashwin seated with a microphone at a panel event', pos: '72% center' },
   { src: '/about-talk.jpg', alt: 'Ashwin presenting a project on stage with a microphone', pos: '35% center' },
-  { src: '/about-podium.jpg', alt: 'Ashwin speaking at a podium at an ASA Kerala event', pos: 'center 30%' },
 ]
 
 export default function About() {
   const sectionRef = useReveal<HTMLDivElement>()
   // `leaving` = the cards that were in front of the new top card, in stack order; they drop away together
-  const [{ slide, leaving, returning, k }, setPos] = useState<{ slide: number; leaving: number[]; returning: number[]; k: number }>({ slide: 0, leaving: [], returning: [], k: 1 })
-  const goTo = (n: number | ((i: number) => number)) =>
+  const [{ slide, leaving, returning, k, dir }, setPos] = useState<{ slide: number; leaving: number[]; returning: number[]; k: number; dir: 'down' | 'left' | 'right' }>({ slide: 0, leaving: [], returning: [], k: 1, dir: 'down' })
+  const goTo = (n: number | ((i: number) => number), dir: 'down' | 'left' | 'right' = 'down') =>
     setPos(p => {
       const target = typeof n === 'function' ? n(p.slide) : n
       const k = (target - p.slide + SLIDES.length) % SLIDES.length
       if (k === 0) return p
-      return { slide: target, k, returning: [], leaving: Array.from({ length: k }, (_, j) => (p.slide + j) % SLIDES.length) }
+      return { slide: target, k, dir, returning: [], leaving: Array.from({ length: k }, (_, j) => (p.slide + j) % SLIDES.length) }
     })
   const [paused, setPaused] = useState(false)
   const [spread, setSpread] = useState(false) // the deck starts squared up, then springs out once it scrolls into view
   const [intro, setIntro] = useState(false)
   const stackRef = useRef<HTMLDivElement>(null)
+  const drag = useRef<{ x: number; y: number; active: boolean } | null>(null)
+
+  // touch swipe: the front card follows the finger; let go past a threshold and it flies off that way and goes behind
+  const frontCard = () => stackRef.current?.querySelector<HTMLElement>('[data-rel="0"]') ?? null
+  const onTouchStart = (e: React.PointerEvent) => {
+    if (e.pointerType !== 'touch') return
+    drag.current = { x: e.clientX, y: e.clientY, active: false }
+    setPaused(true)
+  }
+  const onTouchMove = (e: React.PointerEvent) => {
+    const d = drag.current
+    if (!d) return
+    const dx = e.clientX - d.x, dy = e.clientY - d.y
+    if (!d.active) {
+      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) d.active = true
+      else return
+    }
+    const f = frontCard()
+    if (!f) return
+    f.style.transition = 'none'
+    f.style.transform = `translateX(${dx}px) rotate(${-1.5 + dx / 18}deg)`
+  }
+  const onTouchEnd = (e: React.PointerEvent) => {
+    const d = drag.current
+    drag.current = null
+    setPaused(false)
+    if (!d?.active) return
+    const dx = e.clientX - d.x
+    const f = frontCard()
+    if (f) {
+      f.style.transition = ''
+      f.style.transitionDelay = '0s'
+      f.style.transform = ''
+      setTimeout(() => { f.style.transitionDelay = '' }, 800)
+    }
+    if (e.type === 'pointerup' && Math.abs(dx) > 60) goTo(i => (i + 1) % SLIDES.length, dx < 0 ? 'left' : 'right')
+  }
 
   useEffect(() => {
     const el = stackRef.current
@@ -94,7 +131,16 @@ export default function About() {
           ref={stackRef}
           className="photo-stack reveal reveal-delay-2"
           data-intro={intro ? '' : undefined}
-          style={{ '--k': k } as React.CSSProperties}
+          style={{
+            '--k': k,
+            '--dx': dir === 'left' ? '-135%' : dir === 'right' ? '135%' : '-4%',
+            '--dy': dir === 'down' ? '118%' : '6%',
+            '--rot': dir === 'left' ? '-14deg' : dir === 'right' ? '14deg' : '-6deg',
+          } as React.CSSProperties}
+          onPointerDown={onTouchStart}
+          onPointerMove={onTouchMove}
+          onPointerUp={onTouchEnd}
+          onPointerCancel={onTouchEnd}
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
         >

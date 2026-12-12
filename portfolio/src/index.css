@@ -619,6 +619,9 @@ button { cursor: pointer; font-family: var(--font-sans); border: none; backgroun
   max-width: 440px;
   aspect-ratio: 3/4;
   margin: 0 auto;
+  touch-action: pan-y; /* vertical scrolling stays native, horizontal swipes drive the cards */
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .photo-card {
@@ -667,7 +670,7 @@ button { cursor: pointer; font-family: var(--font-sans); border: none; backgroun
 .photo-stack[data-intro] .stack-card[data-rel='3'], .photo-stack[data-intro] .stack-card[data-rel='4'] { transition-delay: 0.24s; }
 /* cards leaving: dropped out in turn (first card first) above the deck; released a moment later they go round to the back */
 .stack-card.dropped {
-  transform: translate(-4%, 118%) rotate(-6deg);
+  transform: translate(var(--dx, -4%), var(--dy, 118%)) rotate(var(--rot, -6deg));
   opacity: 1;
   z-index: calc(30 - var(--i, 0));
   transition: transform 0.4s cubic-bezier(0.5, 0, 0.75, 0.4) calc(var(--i, 0) * 0.13s), opacity 0.2s;
