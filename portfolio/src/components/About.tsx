@@ -1,7 +1,54 @@
+import { useEffect, useRef, useState } from 'react'
 import { useReveal } from '../utils/useReveal'
+
+const SLIDES = [
+  { src: '/about-graduation.jpg', alt: 'Ashwin at the CUSAT graduation day ceremony', pos: 'center 35%' },
+  { src: '/photo.jpeg', alt: 'Ashwin Menon, software engineer from Kochi, India', pos: 'center' },
+  { src: '/about-award.jpg', alt: 'Ashwin receiving an award in Japan', pos: '48% center' },
+  { src: '/about-talk.jpg', alt: 'Ashwin presenting a project on stage with a microphone', pos: '35% center' },
+  { src: '/about-podium.jpg', alt: 'Ashwin speaking at a podium at an ASA Kerala event', pos: 'center 30%' },
+]
 
 export default function About() {
   const sectionRef = useReveal<HTMLDivElement>()
+  // `leaving` = the cards that were in front of the new top card, in stack order; they drop away together
+  const [{ slide, leaving }, setPos] = useState<{ slide: number; leaving: number[] }>({ slide: 0, leaving: [] })
+  const goTo = (n: number | ((i: number) => number)) =>
+    setPos(p => {
+      const target = typeof n === 'function' ? n(p.slide) : n
+      const k = (target - p.slide + SLIDES.length) % SLIDES.length
+      if (k === 0) return p
+      return { slide: target, leaving: Array.from({ length: k }, (_, j) => (p.slide + j) % SLIDES.length) }
+    })
+  const [paused, setPaused] = useState(false)
+  const [spread, setSpread] = useState(false) // the deck starts squared up, then springs out once it scrolls into view
+  const [intro, setIntro] = useState(false)
+  const stackRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const el = stackRef.current
+    if (!el) return
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return
+      io.disconnect()
+      setSpread(true)
+      setIntro(true)
+    }, { threshold: 0.45 })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+
+  useEffect(() => {
+    if (!intro) return
+    const id = setTimeout(() => setIntro(false), 1700)
+    return () => clearTimeout(id)
+  }, [intro])
+
+  useEffect(() => {
+    if (!spread || intro || paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const id = setTimeout(() => goTo(i => (i + 1) % SLIDES.length), 3600)
+    return () => clearTimeout(id)
+  }, [slide, paused, spread, intro])
 
   return (
     <section id="about" className="section" ref={sectionRef}>
@@ -21,18 +68,50 @@ export default function About() {
           </p>
         </div>
 
-        <div className="photo-stack reveal reveal-delay-2">
-          <div className="photo-card photo-current">
-            <img 
-              src="/photo.jpeg" 
-              alt="Ashwin Menon, software engineer from Kochi, India" loading="lazy" decoding="async" 
-              style={{ 
-                width: '100%', 
-                height: '100%', 
-                objectFit: 'cover',
-                objectPosition: 'center'
-              }} 
-            />
+        <div
+          ref={stackRef}
+          className="photo-stack reveal reveal-delay-2"
+          data-intro={intro ? '' : undefined}
+          style={{ '--k': leaving.length } as React.CSSProperties}
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+        >
+          {SLIDES.map((p, i) => {
+            const rel = (i - slide + SLIDES.length) % SLIDES.length // 0 = front of the stack
+            const order = leaving.indexOf(i)
+            return (
+              <div
+                key={p.src}
+                className={`photo-card stack-card${order >= 0 ? ' leaving' : ''}`}
+                data-rel={spread ? Math.min(rel, 4) : 'c'}
+                style={{ zIndex: SLIDES.length - rel, '--i': order } as React.CSSProperties}
+                aria-hidden={rel !== 0}
+                onClick={rel > 0 ? () => goTo(i) : undefined}
+                onKeyDown={rel > 0 ? e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goTo(i) } } : undefined}
+                role={rel > 0 ? 'button' : undefined}
+                tabIndex={rel > 0 && rel < 4 ? 0 : undefined}
+              >
+                <img
+                  src={p.src}
+                  alt={p.alt}
+                  decoding="async"
+                  style={{ objectPosition: p.pos }}
+                />
+              </div>
+            )
+          })}
+          <div className="slide-dots" role="tablist" aria-label="Photo slideshow">
+            {SLIDES.map((p, i) => (
+              <button
+                key={p.src}
+                type="button"
+                role="tab"
+                aria-selected={i === slide}
+                aria-label={`Show photo ${i + 1}`}
+                className={i === slide ? 'active' : ''}
+                onClick={() => goTo(i)}
+              />
+            ))}
           </div>
         </div>
       </div>
