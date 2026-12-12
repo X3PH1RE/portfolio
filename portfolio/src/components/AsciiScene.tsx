@@ -490,7 +490,7 @@ function scene(e: Env, X: number, Y: number, o: V3, w: number) {
   if (e.rain > 0.02) {
     const cx = Math.floor(w * X)
     const col = hash2(cx, 7.7)
-    const ph = fract(Y * 1.3 * 2 + e.t * (1.6 + col * 0.8) + col * 9)
+    const ph = fract(Y * 1.3 * 2 - e.t * (1.6 + col * 0.8) + col * 9) // minus: streaks fall (Y grows downward)
     if (ph < 0.09 * e.rain && col > 0.55) {
       const a = 0.35 * e.rain
       o[0] = mix(o[0], 190, a); o[1] = mix(o[1], 205, a); o[2] = mix(o[2], 225, a)
